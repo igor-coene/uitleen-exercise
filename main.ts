@@ -123,6 +123,12 @@ app.post("/api/tools/:id/lend", async (req: Request, res: Response) => {
       return;
     }
 
+    await db.insert({
+      toolId: tool.id,
+      studentId: student.id,
+      lentAt: new Date().toISOString(),
+    }).table("loans");
+
     res.send({ ...tool, lentToStudentId: student.id });
   } catch (e) {
     console.error(e);
@@ -145,6 +151,11 @@ app.post("/api/tools/:id/return", async (req: Request, res: Response) => {
       res.status(409).send({ error: "This tool is not lent out" });
       return;
     }
+
+    await db.update({ returnedAt: new Date().toISOString() })
+    .table("loans")
+    .where({ toolId: tool.id })
+    .whereNull("returnedAt");
 
     res.send({ ...tool, lentToStudentId: null });
   } catch (e) {
