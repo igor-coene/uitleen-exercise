@@ -1,5 +1,7 @@
 import Tool from "./Tool.js";
 
+import Loan from "./Loan.js";
+
 const API_URI = "http://localhost:3000";
 
 function init() {
@@ -95,7 +97,25 @@ function deleteTool(id: string) {
 async function showHistory(id: string) {
   const response = await fetch(API_URI + "/api/tools/" + id + "/history");
   const loans = await response.json();
-  console.log(loans);
+
+  // zoek de lege plek onder deze tool en maak ze leeg
+  const container = document.getElementById("tool-history-container-" + id) as HTMLDivElement;
+  container.innerHTML = "";
+
+  // maak een rij voor elke lening
+  let rows = "";
+  for (const record of loans) {
+    const loan = new Loan(record.firstName, record.lentAt, record.returnedAt);
+    rows += loan.renderHtmlString();
+  }
+
+  // zet alles op de pagina
+  container.innerHTML = `
+    <p>Lent out ${loans.length} times</p>
+    <table>
+      <tr><th>First name</th><th>Lent on</th><th>Returned</th></tr>
+      ${rows}
+    </table>`;
 }
 
 function addTool() {
