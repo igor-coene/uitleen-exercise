@@ -27,6 +27,7 @@ function getToolListAndDisplay() {
       addClickListeners("lend-button", "tool-lend-", lendTool);
       addClickListeners("return-button", "tool-return-", returnTool);
       addClickListeners("delete-button", "tool-delete-", deleteTool);
+      addClickListeners("history-button", "tool-history-", showHistory);
     })
     .catch((e) => {
       console.error(e);
@@ -89,6 +90,12 @@ function returnTool(id: string) {
 
 function deleteTool(id: string) {
   sendRequest("/api/tools/" + id, "DELETE");
+}
+
+async function showHistory(id: string) {
+  const response = await fetch(API_URI + "/api/tools/" + id + "/history");
+  const loans = await response.json();
+  console.log(loans);
 }
 
 function addTool() {
