@@ -163,7 +163,20 @@ app.post("/api/tools/:id/return", async (req: Request, res: Response) => {
     res.status(500).send({ error: "Something went wrong" });
   }
 });
+  app.get("/api/tools/:id/history", async (req: Request, res: Response) => {
+      const tool = await db.select("*").table("tools")
+      .where({ id: req.params.id }).first();
 
+    if (!tool) {
+      res.status(404).send({ error: "Tool doesnt exist" });
+      return;
+    }
+
+  const loans = await db.select("*").table("loans")
+      .where({ toolId: tool.id });
+
+    res.send(loans);
+  });
 app.listen(port, () => {
   console.log(`Media Lab tools is running on http://localhost:${port}`);
 });
