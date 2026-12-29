@@ -164,6 +164,7 @@ app.post("/api/tools/:id/return", async (req: Request, res: Response) => {
   }
 });
   app.get("/api/tools/:id/history", async (req: Request, res: Response) => {
+    try {
       const tool = await db.select("*").table("tools")
       .where({ id: req.params.id }).first();
 
@@ -172,12 +173,19 @@ app.post("/api/tools/:id/return", async (req: Request, res: Response) => {
       return;
     }
 
-  const loans = await db.select("students.firstName", "loans.lentAt", "    loans.returnedAt  ")
+  const loans = await db.select("students.firstName", "loans.lentAt", "loans.returnedAt")
   .table("loans")
   .join("students", "students.id", "loans.studentId")
   .where({ "loans.toolId": tool.id })
   .orderBy("loans.lentAt", "desc");
+
+    
     res.send(loans);
+  } catch (e) {
+    console.error(e);
+    res.status(500).send({ error: "Something went wrong" });
+  }
+  
   });
 app.listen(port, () => {
   console.log(`Media Lab tools is running on http://localhost:${port}`);
