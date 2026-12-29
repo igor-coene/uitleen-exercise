@@ -172,9 +172,11 @@ app.post("/api/tools/:id/return", async (req: Request, res: Response) => {
       return;
     }
 
-  const loans = await db.select("*").table("loans")
-      .where({ toolId: tool.id });
-
+  const loans = await db.select("students.firstName", "loans.lentAt", "    loans.returnedAt  ")
+  .table("loans")
+  .join("students", "students.id", "loans.studentId")
+  .where({ "loans.toolId": tool.id })
+  .orderBy("loans.lentAt", "desc");
     res.send(loans);
   });
 app.listen(port, () => {
