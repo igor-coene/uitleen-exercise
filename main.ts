@@ -123,6 +123,12 @@ app.post("/api/tools/:id/lend", async (req: Request, res: Response) => {
       return;
     }
 
+    await db.insert({
+      toolId: tool.id,
+      studentId: student.id,
+      lentAt: new Date().toISOString(),
+    }).table("loans");
+
     res.send({ ...tool, lentToStudentId: student.id });
   } catch (e) {
     console.error(e);
@@ -146,13 +152,33 @@ app.post("/api/tools/:id/return", async (req: Request, res: Response) => {
       return;
     }
 
+    await db.update({ returnedAt: new Date().toISOString() })
+    .table("loans")
+    .where({ toolId: tool.id })
+    .whereNull("returnedAt");
+
     res.send({ ...tool, lentToStudentId: null });
   } catch (e) {
     console.error(e);
     res.status(500).send({ error: "Something went wrong" });
   }
 });
+  app.get("/api/tools/:id/history", async (req: Request, res: Response) => {
+      const tool = await db.select("*").table("tools")
+      .where({ id: req.params.id }).first();
 
+    if (!tool) {
+      res.status(404).send({ error: "Tool doesnt exist" });
+      return;
+    }
+
+  const loans = await db.select("students.firstName", "loans.lentAt", "    loans.returnedAt  ")
+  .table("loans")
+  .join("students", "students.id", "loans.studentId")
+  .where({ "loans.toolId": tool.id })
+  .orderBy("loans.lentAt", "desc");
+    res.send(loans);
+  });
 app.listen(port, () => {
   console.log(`Media Lab tools is running on http://localhost:${port}`);
 });
